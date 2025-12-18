@@ -3,7 +3,7 @@ import threading
 
 from board import *
 from server_message import *
-
+№
 HOST = 'localhost'
 PORT = 9001
 
