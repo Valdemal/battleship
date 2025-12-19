@@ -3,6 +3,7 @@ import argparse
 import socket
 
 from board import *
+from journal import run_win_to_journal
 from learning_agent import EnhancedLearningAgentClient  # Your existing agent
 from server_message import *
 
@@ -49,6 +50,7 @@ def main():
     args = parser.parse_args()
 
     agent_client = EnhancedLearningAgentClient(layout_algorithm=args.algorithm)
+    address, port = None, None
 
     try:
         with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as server_socket:
@@ -71,6 +73,7 @@ def main():
             match message.type:
                 case ServerMessageType.LAYOUT_REQUEST:
                     opponent_name = f"{message.address}:{message.port}"
+                    address, port = message.address, message.port
                     print(f"Opponent: {opponent_name}")
                     print()
                 case ServerMessageType.GAME_OVER:
@@ -165,6 +168,7 @@ def main():
                             print("Game Over - ", end="")
                             if message.game_result == GameResult.WIN:
                                 print("Victory!")
+                                run_win_to_journal(f"{address}:{port}")
                                 agent_client.game_over("WIN", getattr(message, 'opponent_layout', None))
                             else:
                                 print("Defeat")

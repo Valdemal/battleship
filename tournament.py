@@ -1,11 +1,13 @@
 # simple_tournament.py
-import subprocess
-import time
-import sys
 import argparse
-from typing import List, Dict
 import json
+import subprocess
+import sys
+import time
 from datetime import datetime
+from typing import List, Dict
+
+from journal import print_game_table
 
 
 def run_single_game(alg1: str, alg2: str, game_id: int, server_port: int = 9001) -> Dict:
@@ -200,7 +202,8 @@ def main():
     print_tournament_summary(results, args.alg1, args.alg2)
     save_results(results, args.output)
 
-    print(f"\nTournament completed in {end_time - start_time:.1f} seconds")
+    print(f"\nTournament completed in {end_time - start_time:.1f} seconds\n")
+    print_game_table()
 
 
 if __name__ == "__main__":
