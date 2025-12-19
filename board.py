@@ -85,7 +85,7 @@ class Board:
         start_row = max(0, row_index - 1)
         end_row = min(row_index + direction[0] * length + 1, 9)
         start_column = max(0, column_index - 1)
-        end_column = min(column_index + direction[1] * length + 1, 9)
+        end_column = min(column_index + direction[1] * length, 9)
 
         for i in range(start_row, end_row + 1):
             for j in range(start_column, end_column + 1):

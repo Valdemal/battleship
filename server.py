@@ -119,30 +119,32 @@ class Room(threading.Thread):
 
             turn = opponent_turn
 
+def main():
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as server_socket:
+        server_socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        server_socket.bind((HOST, PORT))
+        server_socket.listen()
 
-with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as server_socket:
-    server_socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-    server_socket.bind((HOST, PORT))
-    server_socket.listen()
-
-    print(f"Запущен сервер {HOST}:{PORT}")
-    print()
-
-    first_client_socket = None
-    first_client_address = None
-
-    while True:
-        client_socket, client_address = server_socket.accept()
-        # client_socket.settimeout(TIMEOUT)
-        print(f"Подключился клиент {client_address[0]}:{client_address[1]}")
+        print(f"Запущен сервер {HOST}:{PORT}")
         print()
-
-        if first_client_socket is None:
-            first_client_socket = client_socket
-            first_client_address = client_address
-            continue
-
-        Room(first_client_socket, first_client_address, client_socket, client_address).start()
 
         first_client_socket = None
         first_client_address = None
+
+        while True:
+            client_socket, client_address = server_socket.accept()
+            print(f"Подключился клиент {client_address[0]}:{client_address[1]}")
+            print()
+
+            if first_client_socket is None:
+                first_client_socket = client_socket
+                first_client_address = client_address
+                continue
+
+            Room(first_client_socket, first_client_address, client_socket, client_address).start()
+
+            first_client_socket = None
+            first_client_address = None
+
+if __name__ == '__main__':
+    main()

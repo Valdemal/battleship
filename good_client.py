@@ -1,6 +1,5 @@
-# robust_client.py
-import argparse
 import socket
+import click
 
 from board import *
 from journal import run_win_to_journal
@@ -42,18 +41,12 @@ def safe_parse_message(raw_data):
         print(f"Message parsing error: {e}")
         return None
 
-
-def main():
-    parser = argparse.ArgumentParser()
-    parser.add_argument('--algorithm', choices=['random', 'smart', 'learned'],
-                        default='smart', help='Layout algorithm')
-    args = parser.parse_args()
-
-    agent_client = EnhancedLearningAgentClient(layout_algorithm=args.algorithm)
-    address, port = None, None
+def run_client(algorithm: str, clientport: int):
+    agent_client = EnhancedLearningAgentClient(algorithm)
 
     try:
         with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as server_socket:
+            server_socket.bind((HOST, clientport))
             server_socket.connect((HOST, PORT))
             # server_socket.settimeout(10.0)  # Add timeout to prevent hanging
             print("Connected to server")
@@ -73,7 +66,6 @@ def main():
             match message.type:
                 case ServerMessageType.LAYOUT_REQUEST:
                     opponent_name = f"{message.address}:{message.port}"
-                    address, port = message.address, message.port
                     print(f"Opponent: {opponent_name}")
                     print()
                 case ServerMessageType.GAME_OVER:
@@ -168,7 +160,7 @@ def main():
                             print("Game Over - ", end="")
                             if message.game_result == GameResult.WIN:
                                 print("Victory!")
-                                run_win_to_journal(f"{address}:{port}")
+                                run_win_to_journal(f"{HOST}:{clientport}")
                                 agent_client.game_over("WIN", getattr(message, 'opponent_layout', None))
                             else:
                                 print("Defeat")
@@ -198,6 +190,17 @@ def main():
 
     print("Client shutting down")
 
+@click.command()
+@click.option('--algorithm', '-a',
+              type=click.Choice(['random', 'smart', 'learned']),
+              default='smart',
+              show_default=True,
+              help='Layout algorithm to use')
+@click.option('--clientport', '-c',
+              type=int,
+              help='Client port number')
+def main(algorithm: str, clientport: int):
+    run_client(algorithm, clientport)
 
-if __name__ == "__main__":
+if __name__ == '__main__':
     main()
